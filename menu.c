@@ -1,4 +1,4 @@
-// menu.c
+
 #include "menu.h"
 #include "common.h"
 #include "modules/module_select.h"
@@ -20,7 +20,7 @@ static const char *menuOptions[MENU_OPTIONS_COUNT] = {
 static int activeSelection = 0;
 
 void InitMainMenu(void) {
-    activeSelection = 0; 
+    activeSelection = 0;
 }
 
 GameState UpdateMainMenu(void) {
@@ -46,19 +46,19 @@ GameState UpdateMainMenu(void) {
             case 3:
                 InitTypingGame();
                 return STATE_TYPING_GAME;
-            case 4: 
-                return STATE_MAIN_MENU; 
+            case 4:
+                return STATE_EXIT;
         }
     }
 
-    return STATE_MAIN_MENU; 
+    return STATE_MAIN_MENU;
 }
 
 void DrawMainMenu(Font font, Font font1) {
     int startY = SCREENHEIGHT / 2 - 100;
     int spacingY = 60;
 
-    const char *headerText = "MAIN MENU"; 
+    const char *headerText = "MAIN MENU";
     Vector2 headerSize = MeasureTextEx(font, headerText, 32.0f, 2.0f);
     DrawTextEx(font, headerText, (Vector2){ (float)((float)SCREENWIDTH/2 - headerSize.x/2), 100.0f }, 32.0f, 2.0f, COLOR_TERMINAL_TXT);
 
@@ -77,7 +77,7 @@ void DrawMainMenu(Font font, Font font1) {
         }
     }
 
-    // Interactive Footer Prompt
+
     const char *footerPrompt = "USE [J/K] OR ARROWS TO NAVIGATE . [ENTER] TO SELECT";
     Vector2 footerSize = MeasureTextEx(font, footerPrompt, 10.0f, 1.0f);
     DrawTextEx(font1, footerPrompt, (Vector2){ (float)((float)SCREENWIDTH/2 - footerSize.x/2 - 120), (float)(SCREENHEIGHT - 80) }, 10.0f, 1.0f, GRAY);

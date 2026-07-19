@@ -110,7 +110,7 @@ static void GenerateXCharacters(int count) {
         if (len > 3) {
             int c = rand() % (len - 1);
             if (mutableBuffer[r][c] != ' ' && mutableBuffer[r][c] != 'x' && mutableBuffer[r][c] != '\n' && mutableBuffer[r][c] != '\r') {
-                // Shift right and insert 'x'
+
                 for (int j = len; j >= c; j--) {
                     mutableBuffer[r][j + 1] = mutableBuffer[r][j];
                 }
@@ -149,7 +149,7 @@ void UpdateMod2Level4(void) {
     }
 
     bool moved = false;
-    // Navigation keys
+
     if (IsKeyPressed(KEY_L) || IsKeyPressedRepeat(KEY_L)) {
         int len = (int)strlen(mutableBuffer[currentLine]);
         if (col < len - 1) { col++; preferredCol = col; moved = true; }
@@ -176,7 +176,7 @@ void UpdateMod2Level4(void) {
         }
     }
 
-    // Check bomb collision
+
     if (moved) {
         for (int i = 0; i < NUM_STATIC_BOMBS; i++) {
             if (staticBombs[i].row == currentLine && staticBombs[i].col == col) {
@@ -190,7 +190,7 @@ void UpdateMod2Level4(void) {
         }
     }
 
-    // Dynamic movement & ship hazard checking
+
     float dt = GetFrameTime();
     for (int i = 0; i < NUM_SHIP_HAZARDS; i++) {
         ships[i].moveTimer += dt;
@@ -215,7 +215,7 @@ void UpdateMod2Level4(void) {
         currentGameState = STATE_GAMEOVER;
     }
 
-    // Delete character using 'x'
+
     if (IsKeyPressed(KEY_X) && popTimer <= 0.0f) {
         int len = (int)strlen(mutableBuffer[currentLine]);
         if (len > 0 && col < len) {
@@ -232,7 +232,7 @@ void UpdateMod2Level4(void) {
                     GenerateThreats();
                 }
 
-                // Adjust column if past end of line
+
                 int newLen = (int)strlen(mutableBuffer[currentLine]);
                 if (col >= newLen && newLen > 0) {
                     col = newLen - 1;
@@ -243,7 +243,7 @@ void UpdateMod2Level4(void) {
 }
 
 void DrawMod2Level4(Font vimFont) {
-    // HUD Stats Bar
+
     DrawRectangleGradientV(0, 0, SCREENWIDTH, 80, Fade(COLOR_HUD_GLASS, 0.8f), Fade(COLOR_HUD_GLASS, 0.0f));
     for (int i = 0; i < 3; i++) {
         float hx = 100.0f + i * 32.0f;
@@ -262,7 +262,7 @@ void DrawMod2Level4(Font vimFont) {
     Color timeColor = timeRemaining > 10 ? COLOR_TERMINAL_TXT : RED;
     DrawTextEx(vimFont, TextFormat("TIME REMAINING  //  %.1fs", timeRemaining), (Vector2){SCREENWIDTH - 640, 20}, 24, 0, timeColor);
 
-    // Target overlays
+
     glowTimer += GetFrameTime() * 4.0f;
     float alpha = 0.4f + sinf(glowTimer) * 0.2f;
 
@@ -278,12 +278,12 @@ void DrawMod2Level4(Font vimFont) {
         }
     }
 
-    // Render buffer text
+
     for (int i = 0; i < CODE_LINES; i++) {
         DrawTextEx(vimFont, mutableBuffer[i], (Vector2){LEFTMARGIN, TOPMARGIN + CURSORHEIGHT * i}, 32, 0, COLOR_TERMINAL_TXT);
     }
 
-    // Render Static Bombs (32x32 size)
+
     for (int i = 0; i < NUM_STATIC_BOMBS; i++) {
         int bx = staticBombs[i].col * CURSORWIDTH + LEFTMARGIN;
         int by = staticBombs[i].row * CURSORHEIGHT + TOPMARGIN;
@@ -292,13 +292,13 @@ void DrawMod2Level4(Font vimFont) {
             float sizeY = 32.0f;
             float posX = (float)bx + (CURSORWIDTH - sizeX) / 2.0f;
             float posY = (float)by + (CURSORHEIGHT - sizeY) / 2.0f;
-            DrawTexturePro(bombTex, (Rectangle){0,0, (float)bombTex.width, (float)bombTex.height}, (Rectangle){posX, posY, sizeX, sizeY}, (Vector2){0,0}, 0.0f, WHITE);
+            DrawAnimatedBomb(bombTex, true, (float)bx, (float)by, (float)GetTime());
         } else {
             DrawTextEx(vimFont, "*", (Vector2){(float)bx, (float)by}, 32, 0, RED);
         }
     }
 
-    // Render Dynamic Hazards (32x32 size)
+
     for (int i = 0; i < NUM_SHIP_HAZARDS; i++) {
         int sx = ships[i].col * CURSORWIDTH + LEFTMARGIN;
         int sy = ships[i].row * CURSORHEIGHT + TOPMARGIN;
@@ -313,15 +313,15 @@ void DrawMod2Level4(Font vimFont) {
         }
     }
 
-    // Player Cursor
+
     int cx = col * CURSORWIDTH + LEFTMARGIN;
     int cy = currentLine * CURSORHEIGHT + TOPMARGIN;
     DrawRectangle(cx, cy, CURSORWIDTH, CURSORHEIGHT, COLOR_TERMINAL_TXT);
 
-    // Hit screen popup
+
     if (popTimer > 0.0f) {
         if (popTexLoaded) {
-            DrawTexturePro(popTex, (Rectangle){0,0, (float)popTex.width, (float)popTex.height}, (Rectangle){(float)(SCREENWIDTH/2-280), (float)(SCREENHEIGHT/2-200), 560, 400}, (Vector2){0,0}, 0.0f, WHITE);
+            DrawPopFeedback(popTex, true, vimFont, popTimer);
         } else {
             DrawTextEx(vimFont, "HIT!", (Vector2){(float)SCREENWIDTH/2, (float)SCREENHEIGHT/2}, 40, 0, RED);
         }

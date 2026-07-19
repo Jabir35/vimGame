@@ -12,7 +12,7 @@ static float slideAlpha = 0.0f;
 static float cursorGlow = 0.0f;
 static int charsPrinted = 0;
 static float textTimer = 0.0f;
-#define TYPING_SPEED 0.03f 
+#define TYPING_SPEED 0.03f
 
 static const char* slideHeaders[] = {
     "01  THE VIM PHILOSOPHY",
@@ -81,7 +81,7 @@ void UpdateModule0(void) {
             currentGameState = STATE_MODULE_SELECT;
         }
     }
-    
+
     if (IsKeyPressed(KEY_H) || IsKeyPressed(KEY_LEFT)) {
         if (currentSlide > 0) {
             currentSlide--;
@@ -111,24 +111,24 @@ void DrawModule0(Font vimFont, Font hfont, Font introprompt) {
     for (int i = 0; i < 4; i++) {
         const char* fullText = slideBodies[currentSlide][i];
         int lineLen = (int)strlen(fullText);
-        
+
         Vector2 textPos = {LEFTMARGIN, TOPMARGIN + CURSORHEIGHT * (currentLineDrawing + i * 1.5f)};
 
         if (charsPrinted >= accumulatedChars + lineLen) {
             DrawTextEx(vimFont, fullText, textPos, 24, 0, COLOR_TERMINAL_TXT);
-        } 
+        }
         else if (charsPrinted > accumulatedChars) {
             int visibleCount = charsPrinted - accumulatedChars;
             char partialBuffer[256] = {0};
             strncpy(partialBuffer, fullText, visibleCount);
-            
+
             DrawTextEx(vimFont, partialBuffer, textPos, 24, 0, COLOR_TERMINAL_TXT);
-            
+
             float charWidthOffset = MeasureTextEx(vimFont, partialBuffer, 24, 0).x;
             float pulse = 0.4f + sinf(cursorGlow) * 0.4f;
             DrawRectangle(textPos.x + charWidthOffset + 2, textPos.y + 2, 12, 20, Fade(GREEN, pulse));
-            break; 
-        } 
+            break;
+        }
         else {
             break;
         }

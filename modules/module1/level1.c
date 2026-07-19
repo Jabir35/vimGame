@@ -3,14 +3,14 @@
 #include <stdlib.h>
 #include <math.h>
 
-// Link external master variables safely
+
 extern GameState currentGameState;
 extern int score;
 extern int highScore;
 extern float timeRemaining;
-extern vimMode currentVimMode; // global vim mode from main.c
+extern vimMode currentVimMode;
 
-// Level-isolated metrics variables
+
 static int currentLine = 0;
 static int col = 0;
 static int preferredCol = 0;
@@ -18,6 +18,9 @@ static int targetCol = 0;
 static int targetRow = 0;
 static float glowTimer = 0.0f;
 static int codeLine = 5;
+static float successTimer = 0.0f;
+static float successX = 0.0f;
+static float successY = 0.0f;
 
 static const char *codeBuffer[] = {
     "#include <stdio.h>",
@@ -27,7 +30,7 @@ static const char *codeBuffer[] = {
     "}"
 };
 
-// Isolated internal level structural helpers
+
 static void LocalGenerateNewTarget(int playerRow, int playerCol) {
     do {
         targetRow = rand() % codeLine;
@@ -47,12 +50,14 @@ void InitMod1Level1(void) {
     score = 0;
     timeRemaining = gameTimeDuration;
     glowTimer = 0.0f;
-    currentVimMode = MODE_NORMAL; // reset to normal on init
+    currentVimMode = MODE_NORMAL;
     LocalGenerateNewTarget(currentLine, col);
+    successTimer = 0.0f;
 }
 
 void UpdateMod1Level1(void) {
     timeRemaining -= GetFrameTime();
+    if (successTimer > 0.0f) successTimer -= GetFrameTime();
     if (timeRemaining <= 0.0f) {
         timeRemaining = 0.0f;
         currentGameState = STATE_GAMEOVER;
@@ -61,7 +66,7 @@ void UpdateMod1Level1(void) {
         }
     }
 
-    // Capture standard Vim movement input keys maps (only in NORMAL mode)
+
     if (currentVimMode == MODE_NORMAL) {
         if (IsKeyPressed(KEY_L) || IsKeyPressedRepeat(KEY_L)) {
             int currentLineLength = (int)strlen(codeBuffer[currentLine]);
@@ -87,22 +92,25 @@ void UpdateMod1Level1(void) {
             }
         }
     } else {
-        // INSERT mode: for this drill we just ignore movement (placeholder for typing)
-        // (Could add character insertion later)
+
+
     }
 
     if (targetCol == col && targetRow == currentLine) {
         score++;
+        successX = (float)(targetCol * CURSORWIDTH + LEFTMARGIN);
+        successY = (float)(targetRow * CURSORHEIGHT + TOPMARGIN);
+        successTimer = 0.55f;
         LocalGenerateNewTarget(currentLine, col);
     }
 }
 
 void DrawMod1Level1(Font vimFont) {
-    // HUD Stats Panels Rendering
+
     DrawRectangleGradientV(0, 0, SCREENWIDTH, 80, Fade(COLOR_HUD_GLASS, 0.85f), Fade(COLOR_HUD_GLASS, 0.0f));
     DrawLineEx((Vector2){0, 60}, (Vector2){SCREENWIDTH, 60}, 1.0f, Fade(COLOR_HUD_BORDER, 0.45f));
 
-    // Draw hearts on the top-left (Level 1 has infinite hearts)
+
     if (heartTexLoaded) {
         DrawTexturePro(heartTex, (Rectangle){0.0f, 0.0f, (float)heartTex.width, (float)heartTex.height}, (Rectangle){100.0f, 18.0f, 24.0f, 24.0f}, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
     } else {
@@ -115,12 +123,12 @@ void DrawMod1Level1(Font vimFont) {
     Color timeColor = timeRemaining > 10 ? COLOR_TERMINAL_TXT : RED;
     DrawTextEx(vimFont, TextFormat("TIME REMAINING  //  %.1fs", timeRemaining), (Vector2){SCREENWIDTH - 640, 20}, 24, 0, timeColor);
 
-    // Render Line Numbers gutters
+
     for (int i = 0; i < codeLine; i++) {
         DrawTextEx(vimFont, TextFormat("%02d", i + 1), (Vector2){100, TOPMARGIN + CURSORHEIGHT * i}, 22, 0, Fade(COLOR_GEO_BLUE, 0.75f));
     }
 
-    // Render Lower Status Bar Panel
+
     int barY = SCREENHEIGHT - 60;
     int barHeight = 40;
     DrawRectangleRounded((Rectangle){ 40, (float)barY, 260, (float)barHeight }, 0.2f, 4, COLOR_HUD_GLASS);
@@ -128,7 +136,7 @@ void DrawMod1Level1(Font vimFont) {
     DrawRectangle((int)45, barY + 5, 8, barHeight - 10, (currentVimMode == MODE_NORMAL) ? GREEN : YELLOW);
     DrawTextEx(vimFont, (currentVimMode == MODE_NORMAL) ? "-- NORMAL --" : "-- INSERT --", (Vector2){65, barY + 8}, 22, 1, COLOR_TERMINAL_TXT);
 
-    // Crosshair target rendering formulas logic
+
     glowTimer += GetFrameTime() * 4.0f;
     int targetX = targetCol * CURSORWIDTH + LEFTMARGIN;
     int targetY = targetRow * CURSORHEIGHT + TOPMARGIN;
@@ -137,15 +145,16 @@ void DrawMod1Level1(Font vimFont) {
     DrawRectangle(targetX, targetY, CURSORWIDTH, CURSORHEIGHT, Fade(DARKGREEN, alpha));
     DrawRectangleLines(targetX - 2, targetY - 2, CURSORWIDTH + 4, CURSORHEIGHT + 4, Fade(GREEN, alpha + 0.2f));
 
-    // Render the isolated level text buffer line arrays out
+
     for (int i = 0; i < codeLine; i++) {
         Vector2 textPos = {LEFTMARGIN, TOPMARGIN + CURSORHEIGHT * i};
         DrawTextEx(vimFont, codeBuffer[i], (Vector2){textPos.x + 1, textPos.y + 1}, 32, 0, Fade(BLACK, 0.5f));
         DrawTextEx(vimFont, codeBuffer[i], textPos, 32, 0, COLOR_TERMINAL_TXT);
     }
 
-    // Render Player Cursor box coordinates positioning indicators
+
     int cursorX = CURSORWIDTH * col + LEFTMARGIN;
     int cursorY = CURSORHEIGHT * currentLine + TOPMARGIN;
     DrawRectangle(cursorX, cursorY, CURSORWIDTH, CURSORHEIGHT, COLOR_TERMINAL_TXT);
+    if (successTimer > 0.0f) DrawTargetSuccess(vimFont, successX, successY, successTimer);
 }

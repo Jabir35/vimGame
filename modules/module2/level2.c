@@ -79,12 +79,12 @@ static void GenerateBombs(void) {
             int len = strlen(mutableBuffer[r]);
             int c = (len > 1) ? (rand() % (len - 1)) : 0;
 
-            // Avoid starting position
+
             if (r == 0 && c == 0) continue;
-            // Avoid spaces and existing target 'x's
+
             if (mutableBuffer[r][c] == ' ' || mutableBuffer[r][c] == 'x') continue;
 
-            // Avoid duplicates
+
             bool duplicate = false;
             for (int j = 0; j < i; j++) {
                 if (staticBombs[j].row == r && staticBombs[j].col == c) {
@@ -113,7 +113,7 @@ static void GenerateXCharacters(int count) {
         if (len > 3) {
             int c = rand() % (len - 1);
             if (mutableBuffer[r][c] != ' ' && mutableBuffer[r][c] != 'x' && mutableBuffer[r][c] != '\n' && mutableBuffer[r][c] != '\r') {
-                // Shift right and insert 'x'
+
                 for (int j = len; j >= c; j--) {
                     mutableBuffer[r][j + 1] = mutableBuffer[r][j];
                 }
@@ -140,7 +140,7 @@ void InitMod2Level2(void) {
 void UpdateMod2Level2(void) {
     if (popTimer > 0.0f) {
         popTimer -= GetFrameTime();
-        return; // Pause during hit pop-up screen
+        return;
     }
 
     timeRemaining -= GetFrameTime();
@@ -153,7 +153,7 @@ void UpdateMod2Level2(void) {
     }
 
     bool moved = false;
-    // Navigation keys
+
     if (IsKeyPressed(KEY_L) || IsKeyPressedRepeat(KEY_L)) {
         int len = (int)strlen(mutableBuffer[currentLine]);
         if (col < len - 1) { col++; preferredCol = col; moved = true; }
@@ -180,7 +180,7 @@ void UpdateMod2Level2(void) {
         }
     }
 
-    // Check bomb collision
+
     if (moved) {
         for (int i = 0; i < NUM_BOMBS; i++) {
             if (staticBombs[i].row == currentLine && staticBombs[i].col == col) {
@@ -202,7 +202,7 @@ void UpdateMod2Level2(void) {
         }
     }
 
-    // Delete character using 'x'
+
     if (IsKeyPressed(KEY_X) && popTimer <= 0.0f) {
         int len = (int)strlen(mutableBuffer[currentLine]);
         if (len > 0 && col < len) {
@@ -219,7 +219,7 @@ void UpdateMod2Level2(void) {
                     GenerateBombs();
                 }
 
-                // Adjust column if past end of line
+
                 int newLen = (int)strlen(mutableBuffer[currentLine]);
                 if (col >= newLen && newLen > 0) {
                     col = newLen - 1;
@@ -230,11 +230,11 @@ void UpdateMod2Level2(void) {
 }
 
 void DrawMod2Level2(Font vimFont) {
-    // Top Stats Bar
+
     DrawRectangleGradientV(0, 0, SCREENWIDTH, 80, Fade(COLOR_HUD_GLASS, 0.8f), Fade(COLOR_HUD_GLASS, 0.0f));
     DrawLineEx((Vector2){0, 60}, (Vector2){SCREENWIDTH, 60}, 1.0f, Fade(COLOR_HUD_BORDER, 0.4f));
 
-    // Draw hearts
+
     for (int i = 0; i < 3; i++) {
         float hx = 100.0f + i * 32.0f;
         float hy = 18.0f;
@@ -254,12 +254,12 @@ void DrawMod2Level2(Font vimFont) {
     Color timeColor = timeRemaining > 10 ? COLOR_TERMINAL_TXT : RED;
     DrawTextEx(vimFont, TextFormat("TIME REMAINING  //  %.1fs", timeRemaining), (Vector2){SCREENWIDTH - 640, 20}, 24, 0, timeColor);
 
-    // Render line numbers
+
     for (int i = 0; i < CODE_LINES; i++) {
         DrawTextEx(vimFont, TextFormat("%02d", i + 1), (Vector2){100, TOPMARGIN + CURSORHEIGHT * i}, 22, 0, Fade(COLOR_GEO_BLUE, 0.7f));
     }
 
-    // Status Bar
+
     int barY = SCREENHEIGHT - 60;
     int barHeight = 40;
     DrawRectangleRounded((Rectangle){ 40, (float)barY, 260, (float)barHeight }, 0.2f, 4, COLOR_HUD_GLASS);
@@ -267,7 +267,7 @@ void DrawMod2Level2(Font vimFont) {
     DrawRectangle((int)45, barY + 5, 8, barHeight - 10, GREEN);
     DrawTextEx(vimFont, "-- NORMAL --", (Vector2){65, barY + 8}, 22, 1, COLOR_TERMINAL_TXT);
 
-    // Target overlays
+
     glowTimer += GetFrameTime() * 4.0f;
     float alpha = 0.4f + sinf(glowTimer) * 0.2f;
 
@@ -283,7 +283,7 @@ void DrawMod2Level2(Font vimFont) {
         }
     }
 
-    // Render static bombs (32x32)
+
     for (int i = 0; i < NUM_BOMBS; i++) {
         int bx = staticBombs[i].col * CURSORWIDTH + LEFTMARGIN;
         int by = staticBombs[i].row * CURSORHEIGHT + TOPMARGIN;
@@ -292,33 +292,33 @@ void DrawMod2Level2(Font vimFont) {
             float sizeY = 32.0f;
             float posX = (float)bx + (CURSORWIDTH - sizeX) / 2.0f;
             float posY = (float)by + (CURSORHEIGHT - sizeY) / 2.0f;
-            DrawTexturePro(bombTex, (Rectangle){0.0f, 0.0f, (float)bombTex.width, (float)bombTex.height}, (Rectangle){posX, posY, sizeX, sizeY}, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            DrawAnimatedBomb(bombTex, true, (float)bx, (float)by, (float)GetTime());
         } else {
             DrawRectangle(bx, by, CURSORWIDTH, CURSORHEIGHT, Fade(RED, 0.3f));
             DrawTextEx(vimFont, "*", (Vector2){(float)bx + 2, (float)by}, 32, 0, RED);
         }
     }
 
-    // Render the buffer text
+
     for (int i = 0; i < CODE_LINES; i++) {
         Vector2 textPos = {LEFTMARGIN, TOPMARGIN + CURSORHEIGHT * i};
         DrawTextEx(vimFont, mutableBuffer[i], (Vector2){textPos.x + 1, textPos.y + 1}, 32, 0, Fade(BLACK, 0.5f));
         DrawTextEx(vimFont, mutableBuffer[i], textPos, 32, 0, COLOR_TERMINAL_TXT);
     }
 
-    // Player Cursor
+
     int cursorX = CURSORWIDTH * col + LEFTMARGIN;
     int cursorY = CURSORHEIGHT * currentLine + TOPMARGIN;
     DrawRectangle(cursorX, cursorY, CURSORWIDTH, CURSORHEIGHT, COLOR_TERMINAL_TXT);
 
-    // Collision Pop-up Screen
+
     if (popTimer > 0.0f) {
         if (popTexLoaded) {
             int imgW = 560;
             int imgH = 400;
             int posX = (SCREENWIDTH - imgW) / 2;
             int posY = (SCREENHEIGHT - imgH) / 2;
-            DrawTexturePro(popTex, (Rectangle){0.0f, 0.0f, (float)popTex.width, (float)popTex.height}, (Rectangle){(float)posX, (float)posY, (float)imgW, (float)imgH}, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            DrawPopFeedback(popTex, true, vimFont, popTimer);
         } else {
             int boxW = 500;
             int boxH = 200;

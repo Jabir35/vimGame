@@ -5,6 +5,7 @@ SRC = main.c \
       intro/intro.c \
       menu.c \
       typing_test.c \
+      modules/shared_module_utils.c \
       modules/module_router.c \
       modules/module_select.c \
       modules/module0/about_vim.c\

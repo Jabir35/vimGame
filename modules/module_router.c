@@ -12,7 +12,7 @@ void RouteLevelSelectUpdate(void) {
     } else if (selectedModule == 2) {
         UpdateModule2LevelSelect();
     } else if (selectedModule == 3) {
-        UpdateModule3LevelSelect(); // Integrated Module 3 Select Loop[cite: 8]
+        UpdateModule3LevelSelect();
     }
 }
 
@@ -22,7 +22,7 @@ void RouteLevelSelectDraw(Font font) {
     } else if (selectedModule == 2) {
         DrawModule2LevelSelect(font, font);
     } else if (selectedModule == 3) {
-        DrawModule3LevelSelect(font, font); // Integrated Module 3 Rendering[cite: 8]
+        DrawModule3LevelSelect(font, font);
     }
 }
 
@@ -45,7 +45,10 @@ void RouteActiveLevelInit(void) {
         }
     } else if (selectedModule == 3) {
         switch (selectedLevel) {
-            case 0: { extern void InitMod3Level1(void); InitMod3Level1(); break; } // Bound Module 3 Level 1 Initialization[cite: 8]
+            case 0: { extern void InitMod3Level1(void); InitMod3Level1(); break; }
+            case 1: { extern void InitMod3Level2(void); InitMod3Level2(); break; }
+            case 2: { extern void InitMod3Level3(void); InitMod3Level3(); break; }
+            case 3: { extern void InitMod3Level4(void); InitMod3Level4(); break; }
             default: break;
         }
     }
@@ -70,7 +73,10 @@ void RouteActiveLevelUpdate(void) {
         }
     } else if (selectedModule == 3) {
         switch (selectedLevel) {
-            case 0: { extern void UpdateMod3Level1(void); UpdateMod3Level1(); break; } // Bound Module 3 Level 1 Mechanics[cite: 8]
+            case 0: { extern void UpdateMod3Level1(void); UpdateMod3Level1(); break; }
+            case 1: { extern void UpdateMod3Level2(void); UpdateMod3Level2(); break; }
+            case 2: { extern void UpdateMod3Level3(void); UpdateMod3Level3(); break; }
+            case 3: { extern void UpdateMod3Level4(void); UpdateMod3Level4(); break; }
             default: break;
         }
     }
@@ -95,7 +101,10 @@ void RouteActiveLevelDraw(Font font) {
         }
     } else if (selectedModule == 3) {
         switch (selectedLevel) {
-            case 0: { extern void DrawMod3Level1(Font font); DrawMod3Level1(font); break; } // Bound Module 3 Level 1 Canvas[cite: 8]
+            case 0: { extern void DrawMod3Level1(Font font); DrawMod3Level1(font); break; }
+            case 1: { extern void DrawMod3Level2(Font font); DrawMod3Level2(font); break; }
+            case 2: { extern void DrawMod3Level3(Font font); DrawMod3Level3(font); break; }
+            case 3: { extern void DrawMod3Level4(Font font); DrawMod3Level4(font); break; }
             default: break;
         }
     }

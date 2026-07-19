@@ -2,10 +2,9 @@
 #include "../common.h"
 #include <math.h>
 #include <raylib.h>
-#include <stdio.h>
 
 #define TOTAL_MODULES 6
-#define COLS 3  
+#define COLS 3
 
 extern PlayerProfile currentPlayer;
 extern GameState currentGameState;
@@ -13,19 +12,39 @@ extern int selectedModule;
 extern Sound key_stroke;
 
 static ModuleMeta moduleList[TOTAL_MODULES] = {
-    {"MOD 0: PHILOSOPHY", "Why Learn Vim?", "Deconstruct the core keystroke layout\nefficiency mindset before hacking\ninto high-speed terminal text streams."},
-    {"MOD 1: THE FUNDAMENTAL CROSS", "Core Navigation", "Lock down muscle memory for\nbasic movement using keys\nh, j, k, and l."},
-    {"MOD 2: BASIC ERADICATION", "Character Deletion", "Learn fast, surgical single-\ncharacter corrections using\nthe x motion."},
-    {"MOD 3: ENTERING THE MATRIX", "Insert Mode", "Drop out of Normal command\nstate into standard editing\nwriting strings via i."},
-    {"MOD 4: SEAMLESS ANNEXATION", "Append Protocols", "Master structural extensions\nnaturally using append\nutilities a and A."},
-    {"MOD 5: DEMOLITION LEAPS", "Advanced Motions", "Execute lightning-fast jumps\nwith w, e, b and clear lines\nusing dw and dd."}
+    {"MOD 0: PHILOSOPHY", "Why Learn Vim?", "A short introduction to the habits and ideas behind Vim."},
+    {"MOD 1: THE FUNDAMENTAL CROSS", "Core Navigation", "Build precise cursor control with h, j, k and l."},
+    {"MOD 2: BASIC ERADICATION", "Character Deletion", "Find corrupted characters and remove them with x."},
+    {"MOD 3: WORD MOTION", "w, b and e", "Learn fast word-wise movement while avoiding hazards."},
+    {"MOD 4: SEAMLESS ANNEXATION", "Append Protocols", "New training material is being assembled."},
+    {"MOD 5: DEMOLITION LEAPS", "Advanced Motions", "New training material is being assembled."}
 };
 
 static int gridCursor = 0;
 static float UIAnimTimer = 0.0f;
 
 static void DrawTextWrapped(Font font, const char *text, Rectangle rec, float fontSize, float spacing, Color color) {
-    DrawTextPro(font, text, (Vector2){ rec.x, rec.y }, (Vector2){ 0.0f, 0.0f }, 0.0f, fontSize, spacing, color);
+    char line[128] = {0};
+    const char *word = text;
+    float y = rec.y;
+    while (*word && y + fontSize <= rec.y + rec.height) {
+        const char *end = word;
+        while (*end && *end != ' ') end++;
+        int wordLength = (int)(end - word);
+        int used = (int)TextLength(line);
+        if (used && MeasureTextEx(font, TextFormat("%s %.*s", line, wordLength, word), fontSize, spacing).x > rec.width) {
+            DrawTextEx(font, line, (Vector2){rec.x, y}, fontSize, spacing, color);
+            y += fontSize + 6.0f;
+            line[0] = '\0'; used = 0;
+        }
+        int appendAt = (int)TextLength(line);
+        char nextWord[128] = {0};
+        TextCopy(nextWord, TextSubtext(word, 0, wordLength));
+        TextAppend(line, nextWord, &appendAt);
+        if (*end == ' ') TextAppend(line, " ", &appendAt);
+        word = *end ? end + 1 : end;
+    }
+    if (line[0] && y + fontSize <= rec.y + rec.height) DrawTextEx(font, line, (Vector2){rec.x, y}, fontSize, spacing, color);
 }
 
 void InitModuleSelect(void) {
@@ -35,7 +54,7 @@ void InitModuleSelect(void) {
 
 void UpdateModuleSelect(void) {
     UIAnimTimer += GetFrameTime();
-    
+
     int row = gridCursor / COLS;
     int col = gridCursor % COLS;
     int totalRows = (TOTAL_MODULES + COLS - 1) / COLS;
@@ -69,12 +88,12 @@ void UpdateModuleSelect(void) {
         while(GetKeyPressed() > 0);
         if (gridCursor <= currentPlayer.highestUnlockedModule) {
             selectedModule = gridCursor;
-            while (GetKeyPressed() > 0); 
-            
+            while (GetKeyPressed() > 0);
+
             if (selectedModule == 0) {
                 extern void InitModule0(void);
                 InitModule0();
-                currentGameState = STATE_MODULE0; 
+                currentGameState = STATE_MODULE0;
             } else {
                 if (selectedModule == 1) {
                     extern void InitModule1LevelSelect(void);
@@ -85,19 +104,22 @@ void UpdateModuleSelect(void) {
                 } else if (selectedModule == 3) {
                     extern void InitModule3LevelSelect(void);
                     InitModule3LevelSelect();
+                } else {
+                    currentGameState = STATE_UNDER_CONSTRUCTION;
+                    return;
                 }
-                currentGameState = STATE_LEVEL_SELECT; 
+                currentGameState = STATE_LEVEL_SELECT;
             }
         }
     }
 }
 
 void DrawModuleSelect(Font font1, Font font, Font font2) {
-    // Top Page Title (Adjusted scale from 44.0f to 36.0f to keep it crisp)
+
     const char *titleText = "GAME MODULES";
     Vector2 titleSize = MeasureTextEx(font1, titleText, 36.0f, 2.0f);
     DrawTextEx(font1, titleText, (Vector2){ (float)(SCREENWIDTH/2 - titleSize.x/2), 50.0f }, 36.0f, 2.0f, GOLD);
-    
+
     DrawLineEx((Vector2){ 80, 100 }, (Vector2){ SCREENWIDTH - 80, 100 }, 1.5f, Fade(COLOR_HUD_BORDER, 0.4f));
 
     float startX = 80.0f;
@@ -117,7 +139,7 @@ void DrawModuleSelect(Font font1, Font font, Font font2) {
 
         bool isSelected = (i == gridCursor);
         bool isUnlocked = (i <= currentPlayer.highestUnlockedModule);
-        
+
         float glowAlpha = 0.3f + sinf(UIAnimTimer * 5.0f) * 0.15f;
 
         if (isSelected) {
@@ -129,17 +151,17 @@ void DrawModuleSelect(Font font1, Font font, Font font2) {
             DrawRectangleLinesEx(cardBounds, 1.0f, isUnlocked ? Fade(COLOR_HUD_BORDER, 0.6f) : Fade(RED, 0.25f));
         }
 
-        // Typography Layout Polish: Using 24px/14px sizing rules for proper breathing cushion
+
         if (isUnlocked) {
-            DrawTextEx(font1, moduleList[i].title, (Vector2){ x + 24, y + 22 }, 20.0f, 1.0f, isSelected ? GREEN : GOLD);
+            DrawTextEx(font, moduleList[i].title, (Vector2){ x + 24, y + 22 }, 14.0f, 1.0f, isSelected ? GREEN : GOLD);
             DrawRectangle(x + 24, y + 50, cardWidth - 48, 1, Fade(COLOR_GEO_BLUE, 0.3f));
-            
-            // Replaced tiny pixel font with regular cleanly rendered workspace monospace font
-            DrawTextEx(font, moduleList[i].subtitle, (Vector2){ x + 24, y + 58 }, 14.0f, 1.0f, GRAY);
+
+
+            DrawTextEx(font1, moduleList[i].subtitle, (Vector2){ x + 24, y + 58 }, 17.0f, 1.0f, COLOR_TERMINAL_TXT);
             DrawTextWrapped(font, moduleList[i].description, (Rectangle){ x + 24, y + 88, cardWidth - 48, cardHeight - 110 }, 14.0f, 1.0f, Fade(COLOR_TERMINAL_TXT, 0.8f));
-            
+
             if (isSelected) {
-                DrawTextEx(font, ">> READY TO DEPLOY", (Vector2){ x + 24, y + cardHeight - 32 }, 13.0f, 1.0f, GREEN);
+                DrawTextEx(font, ">> READY TO DEPLOY", (Vector2){ x + 24, y + cardHeight - 32 }, 12.0f, 1.0f, GREEN);
             }
         } else {
             DrawTextEx(font, moduleList[i].title, (Vector2){ x + 24, y + 22 }, 18.0f, 1.0f, Fade(COLOR_TERMINAL_TXT, 0.3f));
@@ -150,7 +172,7 @@ void DrawModuleSelect(Font font1, Font font, Font font2) {
         }
     }
 
-    // Interactive Lower Controls HUD Panel
+
     int barY = SCREENHEIGHT - 50;
     DrawRectangle(0, barY, SCREENWIDTH, 50, COLOR_BG_DARK);
     DrawLine(0, barY, SCREENWIDTH, barY, Fade(COLOR_HUD_BORDER, 0.5f));
@@ -159,7 +181,7 @@ void DrawModuleSelect(Font font1, Font font, Font font2) {
 
     char statsBuffer[64];
     TextCopy(statsBuffer, TextFormat("INDEX: %d/%d | PROTOCOL: %s", gridCursor, TOTAL_MODULES - 1, (gridCursor <= currentPlayer.highestUnlockedModule) ? "UNLOCKED" : "SECURED"));
-    DrawTextEx(font, statsBuffer, (Vector2){ 170, barY + 16 }, 16, 1, COLOR_TERMINAL_TXT);
+    DrawTextEx(font, statsBuffer, (Vector2){ 170, barY + 16 }, 16, 1, GRAY);
 
     const char *footerHelp = "h/j/k/l: Navigate | Enter: Select | Esc: Menu";
     Vector2 footerSize = MeasureTextEx(font, footerHelp, 15.0f, 1.0f);

@@ -162,7 +162,7 @@ void DrawMod1Level4(Font vimFont) {
             float sizeY = 32.0f;
             float posX = (float)bx + (CURSORWIDTH - sizeX) / 2.0f;
             float posY = (float)by + (CURSORHEIGHT - sizeY) / 2.0f;
-            DrawTexturePro(bombTex, (Rectangle){0.0f, 0.0f, (float)bombTex.width, (float)bombTex.height}, (Rectangle){posX, posY, sizeX, sizeY}, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            DrawAnimatedBomb(bombTex, true, (float)bx, (float)by, (float)GetTime());
         } else {
             DrawTextEx(vimFont, "*", (Vector2){(float)bx, (float)by}, 32, 0, RED);
         }
@@ -190,7 +190,7 @@ void DrawMod1Level4(Font vimFont) {
     DrawRectangle(cx, cy, CURSORWIDTH, CURSORHEIGHT, COLOR_TERMINAL_TXT);
 
     if (popTimer > 0.0f) {
-        if (popTexLoaded) DrawTexturePro(popTex, (Rectangle){0,0, (float)popTex.width, (float)popTex.height}, (Rectangle){(float)(SCREENWIDTH/2-280), (float)(SCREENHEIGHT/2-200), 560, 400}, (Vector2){0,0}, 0.0f, WHITE);
+        if (popTexLoaded) DrawPopFeedback(popTex, true, vimFont, popTimer);
         else DrawTextEx(vimFont, "HIT!", (Vector2){(float)SCREENWIDTH/2, (float)SCREENHEIGHT/2}, 40, 0, RED);
     }
 }

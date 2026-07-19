@@ -29,7 +29,7 @@ static float popTimer = 0.0f;
 typedef struct {
     int row;
     int col;
-    int dir; // 1 = right, -1 = left
+    int dir;
     float moveTimer;
     float moveSpeed;
 } ShipHazard;
@@ -106,7 +106,7 @@ void UpdateMod1Level3(void) {
         }
     }
 
-    // Dynamic movement
+
     float dt = GetFrameTime();
     for (int i = 0; i < NUM_SHIP_HAZARDS; i++) {
         ships[i].moveTimer += dt;
@@ -131,7 +131,7 @@ void UpdateMod1Level3(void) {
 }
 
 void DrawMod1Level3(Font vimFont) {
-    // HUD (reuse Level 2 style)
+
     DrawRectangleGradientV(0, 0, SCREENWIDTH, 80, Fade(COLOR_HUD_GLASS, 0.8f), Fade(COLOR_HUD_GLASS, 0.0f));
     for (int i = 0; i < 3; i++) {
         float hx = 100.0f + i * 32.0f;
@@ -169,7 +169,7 @@ void DrawMod1Level3(Font vimFont) {
     DrawRectangle(cx, cy, CURSORWIDTH, CURSORHEIGHT, COLOR_TERMINAL_TXT);
 
     if (popTimer > 0.0f) {
-        if (popTexLoaded) DrawTexturePro(popTex, (Rectangle){0,0, (float)popTex.width, (float)popTex.height}, (Rectangle){(float)(SCREENWIDTH/2-280), (float)(SCREENHEIGHT/2-200), 560, 400}, (Vector2){0,0}, 0.0f, WHITE);
+        if (popTexLoaded) DrawPopFeedback(popTex, true, vimFont, popTimer);
         else DrawTextEx(vimFont, "HIT!", (Vector2){(float)SCREENWIDTH/2, (float)SCREENHEIGHT/2}, 40, 0, RED);
     }
 }
